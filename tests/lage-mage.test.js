@@ -79,4 +79,26 @@ describe('lage and mage', function ( ) {
     mage.checkNotifications(sbx);
     sbx.properties.mage.found.should.equal(true);
   });
+
+  // The pills are useless unless both the client and the live server list
+  // register them; the server list is easy to miss.
+  ['client', 'server'].forEach(function eachMode (mode) {
+    it('lage and mage are registered and armed on the ' + mode, function ( ) {
+      var plugins = require('../lib/plugins/')({
+        settings: { enable: ['lage', 'mage', 'maker'] }
+        , language: require('../lib/language')()
+        , levels: require('../lib/levels')
+        , moment: require('moment-timezone')
+      });
+      var warnings = [];
+      var original = console.warn;
+      console.warn = function capture () { warnings.push(Array.prototype.slice.call(arguments).join(' ')); };
+      try {
+        if (mode === 'server') { plugins.registerServerDefaults(); } else { plugins.registerClientDefaults(); }
+      } finally { console.warn = original; }
+      warnings.should.eql([]);
+      (plugins('lage') !== undefined).should.equal(true);
+      (plugins('mage') !== undefined).should.equal(true);
+    });
+  });
 });
